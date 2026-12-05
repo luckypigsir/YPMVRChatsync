@@ -1,6 +1,6 @@
 {
     "name": "ypmvrchatsync",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "private": true,
     "type": "module",
     "main": "dist-electron/main.js",
@@ -10,10 +10,7 @@
         "preview": "vite preview"
     },
     "dependencies": {
-        "bufferutil": "^4.1.0",
-        "lodash-es": "^4.17.23",
-        "utf-8-validate": "^6.0.6",
-        "ws": "^8.19.0"
+        "lodash-es": "^4.17.23"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.1.18",

@@ -6,6 +6,7 @@ import { formatTime, generateProgressBar, getLyricPair } from "../../utils/forma
 
 const status = ref("未连接");
 const playstatus = ref<PlayStatus | null>(null);
+const errorMsg = ref("");
 
 const isLaunching = ref(false);
 const isLaunched = ref(false);
@@ -15,6 +16,10 @@ const oscStatus = ref(false);
 const oscOutput = ref("");
 
 const formData = ref<Settings>({
+  mcp: {
+    port: 18888,
+    token: ""
+  },
   osc: {
     ip: "127.0.0.1",
     port: 9000
@@ -57,6 +62,7 @@ const preview = computed(() => {
 
 const handleLaunch = async () => {
   isLaunching.value = true;
+  errorMsg.value = "";
   if (isLaunched.value) {
     await window.api.stopNcm();
   } else {
@@ -145,12 +151,17 @@ onMounted(async () => {
     status.value = newStatus ? "已连接" : "未连接";
     if (newStatus) {
       isLaunched.value = true;
+      errorMsg.value = "";
     } else {
       isLaunched.value = false;
       playstatus.value = null;
       oscStatus.value = false;
       isStarting.value = false;
     }
+  });
+
+  window.api.onError((message: string) => {
+    errorMsg.value = message;
   });
 
   window.api.playState((state) => {
@@ -176,11 +187,19 @@ onMounted(async () => {
           <n-text class="shrink-0">YesPlayMusic路径：</n-text>
           <n-text class="truncate">{{ formData.ncmPath }}</n-text>
         </div>
+        <div class="flex mt-1 gap-2">
+          <n-text class="shrink-0">MCP 端口：</n-text>
+          <n-text>{{ formData.mcp.port }}</n-text>
+        </div>
       </div>
+
+      <n-alert v-if="errorMsg" type="error" class="mb-4" closable @close="errorMsg = ''">
+        {{ errorMsg }}
+      </n-alert>
 
       <div class="flex gap-2 mb-4">
         <n-button @click="handleLaunch" :loading="isLaunching">
-          {{ isLaunched ? "关闭YesPlayMusic" : "启动YesPlayMusic" }}
+          {{ isLaunched ? "停止同步" : "连接 YesPlayMusic" }}
         </n-button>
         <n-button @click="doBrowse">选择路径</n-button>
         <n-button
@@ -205,10 +224,26 @@ onMounted(async () => {
                 <n-form-item-gi label="OSC Port" path="osc.port" :show-feedback="false">
                   <n-input-number v-model:value="formData.osc.port" />
                 </n-form-item-gi>
+                <n-form-item-gi label="MCP 端口" path="mcp.port" :show-feedback="false">
+                  <n-input-number v-model:value="formData.mcp.port" :min="1" :max="65535" />
+                </n-form-item-gi>
+                <n-form-item-gi label="MCP Token（可选）" path="mcp.token" :show-feedback="false">
+                  <n-input
+                    v-model:value="formData.mcp.token"
+                    type="password"
+                    show-password-on="click"
+                    placeholder="未开启鉴权则留空"
+                  />
+                </n-form-item-gi>
                 <n-form-item-gi label="刷新间隔" path="refresh.interval" :show-feedback="false">
                   <n-input-number v-model:value="formData.refresh.interval" :min="0.5" :max="60">
                     <template #suffix>秒</template>
                   </n-input-number>
+                </n-form-item-gi>
+                <n-form-item-gi :span="2" :show-label="false" :show-feedback="false">
+                  <n-text depth="3" class="text-xs">
+                    YesPlayMusic 3.x 需要在「设置 → MCP」勾选“启用本地 MCP 服务器”。不确定端口时保持默认（18888），程序也会自动读取 YesPlayMusic 的配置。
+                  </n-text>
                 </n-form-item-gi>
               </n-grid>
             </n-form>

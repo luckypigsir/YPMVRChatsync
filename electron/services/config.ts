@@ -8,6 +8,16 @@ import { z } from "zod";
 // 配置 schema 带默认值
 const SettingsSchema = z.object({
     ncmPath: z.string().optional().default(""),
+    // YesPlayMusic 3.x 的本地 MCP 服务（设置 → MCP → 启用本地 MCP 服务器）
+    mcp: z
+        .object({
+            port: z.number().int().min(1).max(65535),
+            token: z.string()
+        })
+        .default({
+            port: 18888,
+            token: ""
+        }),
     osc: z
         .object({
             ip: z.ipv4(),

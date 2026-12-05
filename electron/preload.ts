@@ -28,6 +28,9 @@ export const api = {
     onStatusChange: (cb: (status: boolean) => void) => {
         ipcRenderer.on("ncm-status", (_, status) => cb(status));
     },
+    onError: (cb: (message: string) => void) => {
+        ipcRenderer.on("ncm-error", (_, message) => cb(message));
+    },
     stopNcm: () => ipcRenderer.invoke("stop-ncm"),
     playState: (cb: (state: PlayStatus) => void) => {
         ipcRenderer.on("ncm-play-state", (_, status) => cb(status));
